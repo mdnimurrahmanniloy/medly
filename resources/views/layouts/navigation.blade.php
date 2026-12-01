@@ -16,15 +16,30 @@
                         {{ __('Dashboard') }}
                     </x-nav-link>
                                      @if (auth()->user()->role === 'patient')
-       @if (Route::has('family.index'))
-           <x-nav-link :href="route('family.index')" :active="request()->routeIs('family.*')">Family</x-nav-link>
-       @endif
-       @if (Route::has('visits.index'))
-           <x-nav-link :href="route('visits.index')" :active="request()->routeIs('visits.*')">Visits</x-nav-link>
-       @endif
-       @if (Route::has('appointments.index'))
-           <x-nav-link :href="route('appointments.index')" :active="request()->routeIs('appointments.*')">Appointments</x-nav-link>
-       @endif
+        @if (Route::has('family.index'))
+            <x-nav-link :href="route('family.index')" :active="request()->routeIs('family.*')">Family</x-nav-link>
+        @endif
+        @if (Route::has('visits.index'))
+            <x-nav-link :href="route('visits.index')" :active="request()->routeIs('visits.*')">Visits</x-nav-link>
+        @endif
+        @if (Route::has('appointments.index'))
+            <x-nav-link :href="route('appointments.index')" :active="request()->routeIs('appointments.*')">Appointments</x-nav-link>
+        @endif
+        @if (Route::has('medications.index'))
+            <x-nav-link :href="route('medications.index')" :active="request()->routeIs('medications.*')">Medicines</x-nav-link>
+        @endif
+        @if (Route::has('documents.index'))
+            <x-nav-link :href="route('documents.index')" :active="request()->routeIs('documents.*')">Documents</x-nav-link>
+        @endif
+        @if (Route::has('measurements.index'))
+            <x-nav-link :href="route('measurements.index')" :active="request()->routeIs('measurements.*')">Readings</x-nav-link>
+        @endif
+        @if (Route::has('notifications.index'))
+            <x-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">Alerts</x-nav-link>
+        @endif
+        @if (Route::has('audit.index'))
+            <x-nav-link :href="route('audit.index')" :active="request()->routeIs('audit.*')">Activity</x-nav-link>
+        @endif
    @endif
 
    @if (auth()->user()->role === 'doctor' && Route::has('doctor.status'))
