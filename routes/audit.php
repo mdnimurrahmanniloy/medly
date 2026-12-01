@@ -1,4 +1,9 @@
 <?php
 
-// Placeholder so routes/web.php can load this file.
-// The member who owns this feature replaces it with their own routes.
+use App\Http\Controllers\AuditLogController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth')->group(function () {
+    // F15 Access Audit Log (read only)
+    Route::get('audit', [AuditLogController::class, 'index'])->name('audit.index');
+});
