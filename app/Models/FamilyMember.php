@@ -44,28 +44,4 @@ class FamilyMember extends Model
     {
         return $this->hasMany(Appointment::class);
     }
-
-    // Sprint 2 additions
-    public function medications(): HasMany
-    {
-        return $this->hasMany(Medication::class);
-    }
-
-    public function medicalDocuments(): HasMany
-    {
-        return $this->hasMany(MedicalDocument::class);
-    }
-
-    public function measurements(): HasMany
-    {
-        return $this->hasMany(Measurement::class);
-    }
-
-    // One place that decides who may open this member's records.
-    // Today only the owner can. In Sprint 4 (F5 Caregiver Permissions)
-    // this single method is extended, so every controller keeps working.
-    public function isAccessibleBy(User $user): bool
-    {
-        return $this->user_id === $user->id;
-    }
 }

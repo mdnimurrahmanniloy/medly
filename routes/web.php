@@ -22,8 +22,3 @@ require __DIR__.'/family.php';
 require __DIR__.'/visits.php';
 require __DIR__.'/doctors.php';
 require __DIR__.'/appointments.php';
-require __DIR__.'/medications.php';
-require __DIR__.'/documents.php';
-require __DIR__.'/audit.php';
-require __DIR__.'/measurements.php';
-require __DIR__.'/notifications.php';
