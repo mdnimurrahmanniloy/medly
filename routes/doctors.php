@@ -11,6 +11,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('doctor/status', [DoctorVerificationController::class, 'status'])->name('doctor.status');
+    Route::patch('doctor/resubmit', [DoctorVerificationController::class, 'resubmit'])->name('doctor.resubmit');
 
     Route::get('admin/doctors', [DoctorVerificationController::class, 'index'])->name('admin.doctors.index');
     Route::patch('admin/doctors/{profile}/approve', [DoctorVerificationController::class, 'approve'])->name('admin.doctors.approve');
