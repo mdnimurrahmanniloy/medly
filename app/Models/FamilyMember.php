@@ -45,7 +45,7 @@ class FamilyMember extends Model
         return $this->hasMany(Appointment::class);
     }
 
-    // Sprint 2 additions
+    // Sprint 2
     public function medications(): HasMany
     {
         return $this->hasMany(Medication::class);
@@ -59,6 +59,28 @@ class FamilyMember extends Model
     public function measurements(): HasMany
     {
         return $this->hasMany(Measurement::class);
+    }
+
+    // Sprint 3
+    public function vaccinationRecords(): HasMany
+    {
+        return $this->hasMany(VaccinationRecord::class);
+    }
+
+    public function testRequests(): HasMany
+    {
+        return $this->hasMany(TestRequest::class);
+    }
+
+    public function shareSessions(): HasMany
+    {
+        return $this->hasMany(ShareSession::class);
+    }
+
+    // Age in whole weeks, used for the vaccination schedule.
+    public function ageInWeeks(): int
+    {
+        return (int) floor(abs($this->date_of_birth->diffInDays(now())) / 7);
     }
 
     // One place that decides who may open this member's records.

@@ -1,135 +1,130 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
+@php
+    $user = auth()->user();
+    $role = $user->role ?? 'patient';
+@endphp
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                                     @if (auth()->user()->role === 'patient')
-        @if (Route::has('family.index'))
-            <x-nav-link :href="route('family.index')" :active="request()->routeIs('family.*')">Family</x-nav-link>
-        @endif
-        @if (Route::has('visits.index'))
-            <x-nav-link :href="route('visits.index')" :active="request()->routeIs('visits.*')">Visits</x-nav-link>
-        @endif
-        @if (Route::has('appointments.index'))
-            <x-nav-link :href="route('appointments.index')" :active="request()->routeIs('appointments.*')">Appointments</x-nav-link>
-        @endif
-        @if (Route::has('medications.index'))
-            <x-nav-link :href="route('medications.index')" :active="request()->routeIs('medications.*')">Medicines</x-nav-link>
-        @endif
-        @if (Route::has('documents.index'))
-            <x-nav-link :href="route('documents.index')" :active="request()->routeIs('documents.*')">Documents</x-nav-link>
-        @endif
-        @if (Route::has('measurements.index'))
-            <x-nav-link :href="route('measurements.index')" :active="request()->routeIs('measurements.*')">Readings</x-nav-link>
-        @endif
-        @if (Route::has('notifications.index'))
-            <x-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">Alerts</x-nav-link>
-        @endif
-        @if (Route::has('audit.index'))
-            <x-nav-link :href="route('audit.index')" :active="request()->routeIs('audit.*')">Activity</x-nav-link>
-        @endif
-   @endif
+{{-- Dark overlay behind the menu on small screens --}}
+<div x-show="sidebar" x-cloak @click="sidebar = false" class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"></div>
 
-   @if (auth()->user()->role === 'doctor' && Route::has('doctor.status'))
-       <x-nav-link :href="route('doctor.status')" :active="request()->routeIs('doctor.status')">Verification</x-nav-link>
-   @endif
+<aside :class="sidebar ? 'translate-x-0' : '-translate-x-full'"
+       class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0">
 
-   @if (auth()->user()->role === 'admin' && Route::has('admin.doctors.index'))
-       <x-nav-link :href="route('admin.doctors.index')" :active="request()->routeIs('admin.doctors.*')">Doctors</x-nav-link>
-   @endif
+    {{-- Brand --}}
+    <div class="flex items-center justify-between px-5 py-5">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white">
+                <x-ui.icon name="cross" class="h-5 w-5" />
+            </span>
+            <span class="text-lg font-semibold tracking-tight text-slate-900">Medly</span>
+        </a>
+        <button type="button" @click="sidebar = false" class="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Close menu">
+            <x-ui.icon name="x" class="h-5 w-5" />
+        </button>
+    </div>
 
+    {{-- Links --}}
+    <nav class="flex-1 space-y-6 overflow-y-auto px-3 pb-4">
+        <div class="space-y-1">
+            <x-ui.nav-item :href="route('dashboard')" icon="home" :active="request()->routeIs('dashboard')">Dashboard</x-ui.nav-item>
+        </div>
+
+        @if ($role === 'patient')
+            <div>
+                <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">My family</p>
+                <div class="space-y-1">
+                    @if (Route::has('family.index'))
+                        <x-ui.nav-item :href="route('family.index')" icon="users" :active="request()->routeIs('family.*', 'health.*', 'allergies.*', 'conditions.*')">Family</x-ui.nav-item>
+                    @endif
+                    @if (Route::has('visits.index'))
+                        <x-ui.nav-item :href="route('visits.index')" icon="clipboard" :active="request()->routeIs('visits.*')">Visits</x-ui.nav-item>
+                    @endif
+                    @if (Route::has('appointments.index'))
+                        <x-ui.nav-item :href="route('appointments.index')" icon="calendar" :active="request()->routeIs('appointments.*')">Appointments</x-ui.nav-item>
+                    @endif
+                    @if (Route::has('tests.index'))
+                        <x-ui.nav-item :href="route('tests.index')" icon="flask" :active="request()->routeIs('tests.*')">Test reports</x-ui.nav-item>
+                    @endif
                 </div>
             </div>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
-
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
-
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
+            <div>
+                <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Health</p>
+                <div class="space-y-1">
+                    @if (Route::has('medications.index'))
+                        <x-ui.nav-item :href="route('medications.index')" icon="pill" :active="request()->routeIs('medications.*')">Medicines</x-ui.nav-item>
+                    @endif
+                    @if (Route::has('reminders.index'))
+                        <x-ui.nav-item :href="route('reminders.index')" icon="alarm" :active="request()->routeIs('reminders.*')">Reminders</x-ui.nav-item>
+                    @endif
+                    @if (Route::has('vaccinations.index'))
+                        <x-ui.nav-item :href="route('vaccinations.index')" icon="syringe" :active="request()->routeIs('vaccinations.*')">Vaccinations</x-ui.nav-item>
+                    @endif
+                    @if (Route::has('documents.index'))
+                        <x-ui.nav-item :href="route('documents.index')" icon="file" :active="request()->routeIs('documents.*')">Documents</x-ui.nav-item>
+                    @endif
+                    @if (Route::has('measurements.index'))
+                        <x-ui.nav-item :href="route('measurements.index')" icon="activity" :active="request()->routeIs('measurements.*')">Readings</x-ui.nav-item>
+                    @endif
+                    @if (Route::has('notifications.index'))
+                        <x-ui.nav-item :href="route('notifications.index')" icon="bell" :active="request()->routeIs('notifications.*')">Alerts</x-ui.nav-item>
+                    @endif
+                </div>
             </div>
 
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+            <div>
+                <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Share and export</p>
+                <div class="space-y-1">
+                    @if (Route::has('sharing.index'))
+                        <x-ui.nav-item :href="route('sharing.index')" icon="share" :active="request()->routeIs('sharing.*')">Sharing</x-ui.nav-item>
+                    @endif
+                    @if (Route::has('export.create'))
+                        <x-ui.nav-item :href="route('export.create')" icon="download" :active="request()->routeIs('export.*')">Health summary</x-ui.nav-item>
+                    @endif
+                </div>
+            </div>
+
+            <div>
+                <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Security</p>
+                <div class="space-y-1">
+                    @if (Route::has('audit.index'))
+                        <x-ui.nav-item :href="route('audit.index')" icon="clock" :active="request()->routeIs('audit.*')">Activity log</x-ui.nav-item>
+                    @endif
+                </div>
+            </div>
+        @endif
+
+        @if ($role === 'doctor' && Route::has('doctor.status'))
+            <div class="space-y-1">
+                <x-ui.nav-item :href="route('doctor.status')" icon="shield" :active="request()->routeIs('doctor.status')">Verification</x-ui.nav-item>
+            </div>
+        @endif
+
+        @if ($role === 'admin' && Route::has('admin.doctors.index'))
+            <div class="space-y-1">
+                <x-ui.nav-item :href="route('admin.doctors.index')" icon="stethoscope" :active="request()->routeIs('admin.doctors.*')">Doctors</x-ui.nav-item>
+            </div>
+        @endif
+    </nav>
+
+    {{-- Signed-in user --}}
+    <div class="border-t border-slate-200 p-3">
+        <div class="flex items-center gap-3 px-2 py-2">
+            <x-ui.avatar :name="$user->name" />
+            <div class="min-w-0">
+                <p class="truncate text-sm font-medium text-slate-900">{{ $user->name }}</p>
+                <p class="text-xs capitalize text-slate-500">{{ $role }}</p>
+            </div>
+        </div>
+        <div class="mt-1 space-y-1">
+            <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-600 hover:bg-slate-100">
+                <x-ui.icon name="user" class="h-5 w-5" /> Profile
+            </a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-slate-600 hover:bg-slate-100">
+                    <x-ui.icon name="logout" class="h-5 w-5" /> Log out
                 </button>
-            </div>
+            </form>
         </div>
     </div>
-
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-        </div>
-
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
-
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-            </div>
-        </div>
-    </div>
-</nav>
+</aside>
