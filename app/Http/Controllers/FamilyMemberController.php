@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\FamilyMember;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class FamilyMemberController extends Controller
 {
@@ -35,6 +36,7 @@ class FamilyMemberController extends Controller
     {
         $this->authorizeOwner($family);
         $family->load(['healthProfile', 'allergies', 'conditions']);
+        $family->loadCount(['visits', 'appointments', 'medications', 'medicalDocuments', 'measurements', 'vaccinationRecords']);
 
         return view('family.show', ['member' => $family]);
     }
@@ -57,6 +59,11 @@ class FamilyMemberController extends Controller
     public function destroy(FamilyMember $family)
     {
         $this->authorizeOwner($family);
+
+        // The database removes the member's records. Their uploaded files
+        // are not in the database, so delete that folder as well.
+        Storage::deleteDirectory('documents/' . $family->id);
+
         $family->delete();
 
         return redirect()->route('family.index')->with('status', 'Family member removed.');
@@ -74,6 +81,6 @@ class FamilyMemberController extends Controller
     // A user may only touch their own family members.
     private function authorizeOwner(FamilyMember $member): void
     {
-        abort_unless($member->user_id === auth()->id(), 403);
+        abort_unless($member->isAccessibleBy(auth()->user()), 403);
     }
 }

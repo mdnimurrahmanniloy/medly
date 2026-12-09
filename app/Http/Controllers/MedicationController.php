@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DrugClass;
 use App\Models\FamilyMember;
 use App\Models\Medication;
 use App\Services\AuditLogger;
@@ -14,7 +15,7 @@ class MedicationController extends Controller
         $members = $this->members();
 
         $query = Medication::whereIn('family_member_id', $members->pluck('id'))
-            ->with('familyMember');
+            ->with(['familyMember', 'drugClass']);
 
         if ($request->filled('family_member_id')) {
             $query->where('family_member_id', (int) $request->input('family_member_id'));
@@ -27,7 +28,10 @@ class MedicationController extends Controller
 
     public function create()
     {
-        return view('medications.create', ['members' => $this->members()]);
+        return view('medications.create', [
+            'members' => $this->members(),
+            'drugClasses' => DrugClass::orderBy('name')->get(),
+        ]);
     }
 
     public function store(Request $request)
@@ -47,6 +51,7 @@ class MedicationController extends Controller
         return view('medications.edit', [
             'medication' => $medication,
             'members' => $this->members(),
+            'drugClasses' => DrugClass::orderBy('name')->get(),
         ]);
     }
 
@@ -104,6 +109,7 @@ class MedicationController extends Controller
             'start_date' => ['required', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'prescriber' => ['nullable', 'string', 'max:100'],
+            'drug_class_id' => ['nullable', 'integer', 'exists:drug_classes,id'],
         ]);
 
         $member = FamilyMember::findOrFail($data['family_member_id']);
