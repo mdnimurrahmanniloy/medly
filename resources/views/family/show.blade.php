@@ -1,47 +1,118 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">{{ $member->name }}</h2>
-    </x-slot>
+    @php($profile = $member->healthProfile)
 
-    <div class="py-8">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-4">
-            @if (session('status'))
-                <div class="p-3 bg-green-100 text-green-800 rounded">{{ session('status') }}</div>
-            @endif
-
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                <p><span class="font-medium">Relationship:</span> {{ $member->relationship }}</p>
-                <p><span class="font-medium">Date of birth:</span> {{ $member->date_of_birth->format('d M Y') }}</p>
-                <p class="mt-3">
-                    <a class="text-blue-600" href="{{ route('family.edit', $member) }}">Edit details</a>
-                    &middot;
-                    <a class="text-blue-600" href="{{ route('family.index') }}">Back to list</a>
-                </p>
-            </div>
-
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                <div class="flex justify-between items-center mb-3">
-                    <h3 class="font-semibold">Health profile</h3>
-                    <a class="text-blue-600" href="{{ route('health.edit', $member) }}">Edit health profile</a>
-                </div>
-
-                @php($profile = $member->healthProfile)
-                <p><span class="font-medium">Blood group:</span> {{ $profile->blood_group ?? 'Not set' }}</p>
-                <p>
-                    <span class="font-medium">Emergency contact:</span>
-                    @if ($profile && $profile->emergency_contact_name)
-                        {{ $profile->emergency_contact_name }} ({{ $profile->emergency_contact_phone }})
-                    @else
-                        Not set
-                    @endif
-                </p>
-                <p><span class="font-medium">Allergies:</span>
-                    {{ $member->allergies->isEmpty() ? 'None recorded' : $member->allergies->pluck('name')->join(', ') }}
-                </p>
-                <p><span class="font-medium">Conditions:</span>
-                    {{ $member->conditions->isEmpty() ? 'None recorded' : $member->conditions->pluck('name')->join(', ') }}
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <x-ui.avatar :name="$member->name" size="lg" />
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ $member->name }}</h1>
+                <p class="text-sm text-slate-500">
+                    {{ $member->relationship }}, {{ $member->date_of_birth->age }} years old (born {{ $member->date_of_birth->format('d M Y') }})
                 </p>
             </div>
         </div>
+        <div class="flex gap-2">
+            <x-ui.button :href="route('family.edit', $member)" variant="secondary"><x-ui.icon name="pencil" class="h-4 w-4" /> Edit details</x-ui.button>
+            <x-ui.button :href="route('family.index')" variant="ghost">Back</x-ui.button>
+        </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+        {{-- Health profile --}}
+        <x-ui.card class="lg:col-span-2">
+            <div class="mb-4 flex items-center justify-between">
+                <h2 class="font-semibold text-slate-900">Health profile</h2>
+                <x-ui.button :href="route('health.edit', $member)" size="sm"><x-ui.icon name="pencil" class="h-4 w-4" /> Edit health profile</x-ui.button>
+            </div>
+
+            <dl class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <dt class="text-xs uppercase tracking-wide text-slate-400">Blood group</dt>
+                    <dd class="mt-1">
+                        @if ($profile && $profile->blood_group)
+                            <x-ui.badge color="red">{{ $profile->blood_group }}</x-ui.badge>
+                        @else
+                            <span class="text-sm text-slate-500">Not set</span>
+                        @endif
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-xs uppercase tracking-wide text-slate-400">Emergency contact</dt>
+                    <dd class="mt-1 text-sm text-slate-800">
+                        @if ($profile && $profile->emergency_contact_name)
+                            {{ $profile->emergency_contact_name }}
+                            @if ($profile->emergency_contact_phone)
+                                <span class="text-slate-500">({{ $profile->emergency_contact_phone }})</span>
+                            @endif
+                        @else
+                            <span class="text-slate-500">Not set</span>
+                        @endif
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-xs uppercase tracking-wide text-slate-400">Allergies</dt>
+                    <dd class="mt-1 flex flex-wrap gap-1.5">
+                        @forelse ($member->allergies as $allergy)
+                            <x-ui.badge color="red">{{ $allergy->name }}</x-ui.badge>
+                        @empty
+                            <span class="text-sm text-slate-500">None recorded</span>
+                        @endforelse
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-xs uppercase tracking-wide text-slate-400">Conditions</dt>
+                    <dd class="mt-1 flex flex-wrap gap-1.5">
+                        @forelse ($member->conditions as $condition)
+                            <x-ui.badge color="amber">{{ $condition->name }}</x-ui.badge>
+                        @empty
+                            <span class="text-sm text-slate-500">None recorded</span>
+                        @endforelse
+                    </dd>
+                </div>
+            </dl>
+        </x-ui.card>
+
+        {{-- Records overview --}}
+        <x-ui.card padding="p-0">
+            <h2 class="border-b border-slate-100 px-5 py-4 font-semibold text-slate-900">Records</h2>
+            <ul class="divide-y divide-slate-100 text-sm">
+                <li>
+                    <a href="{{ route('medications.index', ['family_member_id' => $member->id]) }}" class="flex items-center justify-between px-5 py-3 hover:bg-slate-50">
+                        <span class="flex items-center gap-3 text-slate-700"><x-ui.icon name="pill" class="h-5 w-5 text-slate-400" /> Medicines</span>
+                        <x-ui.badge>{{ $member->medications_count }}</x-ui.badge>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('documents.index', ['family_member_id' => $member->id]) }}" class="flex items-center justify-between px-5 py-3 hover:bg-slate-50">
+                        <span class="flex items-center gap-3 text-slate-700"><x-ui.icon name="file" class="h-5 w-5 text-slate-400" /> Documents</span>
+                        <x-ui.badge>{{ $member->medical_documents_count }}</x-ui.badge>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('measurements.index', ['family_member_id' => $member->id]) }}" class="flex items-center justify-between px-5 py-3 hover:bg-slate-50">
+                        <span class="flex items-center gap-3 text-slate-700"><x-ui.icon name="activity" class="h-5 w-5 text-slate-400" /> Readings</span>
+                        <x-ui.badge>{{ $member->measurements_count }}</x-ui.badge>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('visits.index') }}" class="flex items-center justify-between px-5 py-3 hover:bg-slate-50">
+                        <span class="flex items-center gap-3 text-slate-700"><x-ui.icon name="clipboard" class="h-5 w-5 text-slate-400" /> Visits</span>
+                        <x-ui.badge>{{ $member->visits_count }}</x-ui.badge>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('appointments.index') }}" class="flex items-center justify-between px-5 py-3 hover:bg-slate-50">
+                        <span class="flex items-center gap-3 text-slate-700"><x-ui.icon name="calendar" class="h-5 w-5 text-slate-400" /> Appointments</span>
+                        <x-ui.badge>{{ $member->appointments_count }}</x-ui.badge>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('vaccinations.index', ['family_member_id' => $member->id]) }}" class="flex items-center justify-between px-5 py-3 hover:bg-slate-50">
+                        <span class="flex items-center gap-3 text-slate-700"><x-ui.icon name="syringe" class="h-5 w-5 text-slate-400" /> Vaccinations</span>
+                        <x-ui.badge>{{ $member->vaccination_records_count }}</x-ui.badge>
+                    </a>
+                </li>
+            </ul>
+        </x-ui.card>
     </div>
 </x-app-layout>
