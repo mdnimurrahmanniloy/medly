@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\DoctorProfile;
 use App\Models\User;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class DoctorVerificationController extends Controller
@@ -53,6 +55,37 @@ class DoctorVerificationController extends Controller
         $profile = DoctorProfile::where('user_id', auth()->id())->firstOrFail();
 
         return view('doctors.status', compact('profile'));
+    }
+
+    // F14 finish: a rejected doctor fixes the license number and sends it again.
+    public function resubmit(Request $request)
+    {
+        abort_unless(auth()->user()->role === 'doctor', 403);
+
+        $profile = DoctorProfile::where('user_id', auth()->id())->firstOrFail();
+
+        if (! $profile->canResubmit()) {
+            return redirect()->route('doctor.status')->with('error', 'Only a rejected registration can be sent again.');
+        }
+
+        $data = $request->validate([
+            'license_number' => [
+                'required', 'string', 'max:50',
+                Rule::unique('doctor_profiles', 'license_number')->ignore($profile->id),
+            ],
+        ]);
+
+        $profile->update([
+            'license_number' => $data['license_number'],
+            'status' => 'pending',
+            'rejection_reason' => null,
+            'resubmit_count' => $profile->resubmit_count + 1,
+            'resubmitted_at' => now(),
+        ]);
+
+        AuditLogger::record('doctor.resubmitted', null, 'License ' . $profile->license_number);
+
+        return redirect()->route('doctor.status')->with('status', 'Your registration was sent again. An admin will review it.');
     }
 
     // Admin: list of all doctors, pending first.

@@ -12,10 +12,22 @@ class DoctorProfile extends Model
         'license_number',
         'status',
         'rejection_reason',
+        'resubmit_count',
+        'resubmitted_at',
+    ];
+
+    protected $casts = [
+        'resubmitted_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    // Only a rejected doctor can send the registration again.
+    public function canResubmit(): bool
+    {
+        return $this->status === 'rejected';
     }
 }
