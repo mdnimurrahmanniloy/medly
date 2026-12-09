@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Appointment;
 use App\Models\FamilyMember;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class AppointmentController extends Controller
 {
@@ -51,7 +53,7 @@ class AppointmentController extends Controller
     public function update(Request $request, Appointment $appointment)
     {
         $this->authorizeOwner($appointment);
-        $appointment->update($this->validated($request));
+        $appointment->update($this->validated($request, $appointment));
 
         return redirect()->route('appointments.index')->with('status', 'Appointment updated.');
     }
@@ -69,7 +71,8 @@ class AppointmentController extends Controller
         return FamilyMember::where('user_id', auth()->id())->orderBy('name')->get();
     }
 
-    private function validated(Request $request): array
+    // $current is the appointment being edited, so it does not clash with itself.
+    private function validated(Request $request, ?Appointment $current = null): array
     {
         $data = $request->validate([
             'family_member_id' => ['required', 'integer'],
@@ -81,11 +84,27 @@ class AppointmentController extends Controller
 
         abort_unless($this->members()->contains('id', $data['family_member_id']), 403);
 
+        // F18 rule: no two appointments for the same person within 30 minutes.
+        $clash = Appointment::clashingWith(
+            (int) $data['family_member_id'],
+            Carbon::parse($data['appointment_at']),
+            $current?->id
+        );
+
+        if ($clash) {
+            throw ValidationException::withMessages([
+                'appointment_at' => 'This clashes with "' . $clash->title . '" on '
+                    . $clash->appointment_at->format('d M, H:i')
+                    . '. Appointments for the same person must be at least '
+                    . Appointment::CLASH_MINUTES . ' minutes apart.',
+            ]);
+        }
+
         return $data;
     }
 
     private function authorizeOwner(Appointment $appointment): void
     {
-        abort_unless($appointment->familyMember->user_id === auth()->id(), 403);
+        abort_unless($appointment->familyMember->isAccessibleBy(auth()->user()), 403);
     }
 }
