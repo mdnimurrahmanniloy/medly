@@ -7,7 +7,7 @@
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
-                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <thead class="bg-slate-50 text-xs text-slate-500">
                         <tr>
                             <th class="px-5 py-3 text-left font-medium">Doctor</th>
                             <th class="px-5 py-3 text-left font-medium">License number</th>

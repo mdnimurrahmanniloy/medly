@@ -33,7 +33,7 @@
         </div>
 
         @if ($member)
-            <div class="mb-5 grid gap-4 sm:grid-cols-4">
+            <div class="mb-5 grid grid-cols-2 gap-6 sm:grid-cols-4">
                 <x-ui.stat label="Given" :value="$summary['given']" icon="check" color="green" />
                 <x-ui.stat label="Due now" :value="$summary['due']" icon="clock" color="amber" />
                 <x-ui.stat label="Overdue" :value="$summary['overdue']" icon="warning" color="red" />
@@ -43,16 +43,16 @@
             <x-ui.card padding="p-0">
                 <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                     <h2 class="font-semibold text-slate-900">{{ $member->name }}</h2>
-                    <p class="text-sm text-slate-500">{{ $member->date_of_birth->age }} years old</p>
+                    <p class="text-sm text-slate-500">{{ $member->ageText() }}</p>
                 </div>
 
                 @if ($rows->isEmpty())
                     <x-ui.empty icon="syringe" title="No vaccines in the list"
                                 text="Ask the person who set up the site to run: php artisan db:seed --class=VaccineSeeder" />
                 @else
-                    <div class="overflow-x-auto">
+                    <div class="m-compact overflow-x-auto">
                         <table class="min-w-full divide-y divide-slate-200 text-sm">
-                            <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                            <thead class="bg-slate-50 text-xs text-slate-500">
                                 <tr>
                                     <th class="px-5 py-3 text-left font-medium">Vaccine</th>
                                     <th class="px-5 py-3 text-left font-medium">Due at</th>
@@ -88,7 +88,7 @@
                                                     <x-ui.button type="submit" variant="danger" size="sm">Undo</x-ui.button>
                                                 </form>
                                             @else
-                                                <details class="text-left">
+                                                <details class="inline-block text-left">
                                                     <summary class="inline-flex cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">
                                                         Mark as given
                                                     </summary>

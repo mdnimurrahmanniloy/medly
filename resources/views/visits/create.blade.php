@@ -1,19 +1,15 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Add Visit</h2>
-    </x-slot>
+    <x-ui.page-header title="Add visit" subtitle="Record what happened at the doctor." />
 
-    <div class="py-8">
-        <div class="max-w-xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                @if ($members->isEmpty())
-                    <p class="text-gray-600">Add a family member first, then you can record a visit.</p>
-                @else
-                    <form method="POST" action="{{ route('visits.store') }}">
-                        @include('visits._form')
-                    </form>
-                @endif
-            </div>
-        </div>
-    </div>
+    <x-ui.card class="max-w-2xl">
+        @if ($members->isEmpty())
+            <x-ui.empty icon="users" title="Add a family member first" text="Visits belong to a family member.">
+                <x-ui.button :href="route('family.create')">Add family member</x-ui.button>
+            </x-ui.empty>
+        @else
+            <form method="POST" action="{{ route('visits.store') }}">
+                @include('visits._form')
+            </form>
+        @endif
+    </x-ui.card>
 </x-app-layout>

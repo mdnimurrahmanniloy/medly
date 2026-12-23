@@ -1,47 +1,41 @@
 <x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <h1 class="text-5xl leading-tight text-slate-900">Welcome back</h1>
+    <p class="mt-1 mb-6 text-sm text-slate-500">Log in to your Medly account.</p>
+
+    @if (session('status'))
+        <div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{{ session('status') }}</div>
+    @endif
 
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <x-ui.field label="Email" name="email">
+            <x-ui.input id="email" name="email" type="email" required autofocus autocomplete="username" :value="old('email')" />
+        </x-ui.field>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <x-ui.field label="Password" name="password">
+            <x-ui.input id="password" name="password" type="password" required autocomplete="current-password" />
+        </x-ui.field>
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
-
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+        <div class="mb-5 flex items-center justify-between">
+            <label for="remember_me" class="flex items-center gap-2 text-sm text-slate-600">
+                <input id="remember_me" type="checkbox" name="remember" class="rounded border-slate-300 text-teal-600 focus:ring-teal-500">
+                Remember me
             </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
+                <a class="text-sm text-teal-700 hover:underline" href="{{ route('password.request') }}">Forgot password?</a>
             @endif
-
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
         </div>
+
+        <x-ui.button type="submit" class="w-full">Log in</x-ui.button>
     </form>
+
+    <div class="mt-6 border-t border-slate-100 pt-4 text-center text-sm text-slate-600">
+        New here?
+        <a href="{{ route('register') }}" class="font-medium text-teal-700 hover:underline">Create an account</a>
+        <span class="mx-1 text-slate-300">|</span>
+        @if (Route::has('doctor.register'))
+            <a href="{{ route('doctor.register') }}" class="font-medium text-teal-700 hover:underline">I am a doctor</a>
+        @endif
+    </div>
 </x-guest-layout>

@@ -1,49 +1,38 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit Document Details</h2>
-    </x-slot>
+    <x-ui.page-header title="Edit document details" :subtitle="$document->original_name" />
 
-    <div class="py-8">
-        <div class="max-w-xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                <p class="text-sm text-gray-600 mb-4">File: {{ $document->original_name }} (the file itself cannot be replaced here).</p>
+    <x-ui.card class="max-w-2xl">
+        <p class="mb-4 rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-600">
+            You can change the title, type and date. The file itself cannot be replaced here. To use a different file, upload it again and delete this one.
+        </p>
 
-                <form method="POST" action="{{ route('documents.update', $document) }}">
-                    @csrf
-                    @method('PUT')
+        <form method="POST" action="{{ route('documents.update', $document) }}">
+            @csrf
+            @method('PUT')
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700" for="title">Title</label>
-                        <input id="title" name="title" type="text" required value="{{ old('title', $document->title) }}"
-                               class="mt-1 border-gray-300 rounded-md shadow-sm w-full">
-                        @error('title')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
-                    </div>
+            <x-ui.field label="Title" name="title">
+                <x-ui.input id="title" name="title" type="text" required :value="old('title', $document->title)" />
+            </x-ui.field>
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700" for="type">Type</label>
-                        <select id="type" name="type" required class="mt-1 border-gray-300 rounded-md shadow-sm w-full">
-                            @foreach ($types as $type)
-                                <option value="{{ $type }}" @selected(old('type', $document->type) === $type)>{{ $type }}</option>
-                            @endforeach
-                        </select>
-                        @error('type')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
-                    </div>
+            <div class="grid gap-x-4 sm:grid-cols-2">
+                <x-ui.field label="Type" name="type">
+                    <x-ui.select id="type" name="type" required>
+                        @foreach ($types as $type)
+                            <option value="{{ $type }}" @selected(old('type', $document->type) === $type)>{{ $type }}</option>
+                        @endforeach
+                    </x-ui.select>
+                </x-ui.field>
 
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700" for="document_date">Document date</label>
-                        <input id="document_date" name="document_date" type="date" required
-                               value="{{ old('document_date', $document->document_date->format('Y-m-d')) }}"
-                               class="mt-1 border-gray-300 rounded-md shadow-sm w-full">
-                        @error('document_date')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
-                    </div>
-
-                    <button type="submit"
-                            class="inline-flex items-center px-4 py-2 bg-gray-800 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
-                        Save
-                    </button>
-                    <a href="{{ route('documents.index') }}" class="ml-3 text-gray-600">Cancel</a>
-                </form>
+                <x-ui.field label="Document date" name="document_date">
+                    <x-ui.input id="document_date" name="document_date" type="date" required :max="now()->toDateString()"
+                                :value="old('document_date', $document->document_date->format('Y-m-d'))" />
+                </x-ui.field>
             </div>
-        </div>
-    </div>
+
+            <div class="flex items-center gap-3">
+                <x-ui.button type="submit">Save</x-ui.button>
+                <x-ui.button :href="route('documents.index')" variant="ghost">Cancel</x-ui.button>
+            </div>
+        </form>
+    </x-ui.card>
 </x-app-layout>

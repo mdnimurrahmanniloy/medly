@@ -10,11 +10,14 @@ class AuditLogger
 {
     public static function record(string $action, ?int $familyMemberId = null, ?string $description = null): void
     {
-        AuditLog::create([
+        $log = new AuditLog([
             'user_id' => auth()->id(),
             'family_member_id' => $familyMemberId,
             'action' => $action,
             'description' => $description,
         ]);
+        // Set by the app, so it always follows the timezone in config/app.php.
+        $log->created_at = now();
+        $log->save();
     }
 }
