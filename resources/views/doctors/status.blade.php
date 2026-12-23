@@ -4,11 +4,11 @@
     <x-ui.card class="max-w-2xl">
         <dl class="grid gap-4 sm:grid-cols-2">
             <div>
-                <dt class="text-xs uppercase tracking-wide text-slate-400">License number</dt>
+                <dt class="text-xs text-slate-400">License number</dt>
                 <dd class="mt-1 font-medium text-slate-900">{{ $profile->license_number }}</dd>
             </div>
             <div>
-                <dt class="text-xs uppercase tracking-wide text-slate-400">Status</dt>
+                <dt class="text-xs text-slate-400">Status</dt>
                 <dd class="mt-1">
                     @if ($profile->status === 'approved')
                         <x-ui.badge color="green">Approved</x-ui.badge>

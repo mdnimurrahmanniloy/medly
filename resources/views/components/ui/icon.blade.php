@@ -76,5 +76,13 @@
     <circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 1.5M4 5l3-2M20 5l-3-2"/>
 @elseif ($name === 'link')
     <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>
+@elseif ($name === 'timeline')
+    <path d="M9 3v18"/><circle cx="9" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/><path d="M13 7h7M13 17h7"/>
+@elseif ($name === 'chart')
+    <path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/>
+@elseif ($name === 'moon')
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>
+@elseif ($name === 'sun')
+    <circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>
 @endif
 </svg>

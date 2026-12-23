@@ -35,7 +35,7 @@
 
                 <p class="mb-4 rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-600">
                     You get a random link and a QR code. Both stop working when the time is up, or as soon as you revoke the session.
-                    Choosing exactly which records a doctor can see, and the doctor's own view, are added in a later update.
+                    On the next page you choose exactly which records the doctor can see.
                 </p>
 
                 <div class="flex items-center gap-3">

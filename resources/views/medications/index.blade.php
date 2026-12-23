@@ -25,7 +25,7 @@
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
-                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <thead class="bg-slate-50 text-xs text-slate-500">
                         <tr>
                             <th class="px-5 py-3 text-left font-medium">Medicine</th>
                             <th class="px-5 py-3 text-left font-medium">Family member</th>
@@ -53,7 +53,7 @@
                                         {{ $medication->familyMember->name }}
                                     </span>
                                 </td>
-                                <td class="px-5 py-3">{{ $medication->dose ?? '-' }}</td>
+                                <td class="whitespace-nowrap px-5 py-3">{{ $medication->dose ?? '-' }}</td>
                                 <td class="whitespace-nowrap px-5 py-3 text-slate-600">
                                     {{ $medication->start_date->format('d M Y') }}
                                     <span class="text-slate-400">to</span>

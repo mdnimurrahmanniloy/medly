@@ -1,63 +1,48 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Appointments</h2>
-    </x-slot>
+    <x-ui.page-header title="Appointments" subtitle="Upcoming and past appointments for your family.">
+        <x-ui.button :href="route('appointments.create')"><x-ui.icon name="plus" class="h-4 w-4" /> Add appointment</x-ui.button>
+    </x-ui.page-header>
 
-    <div class="py-8">
-        <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-4">
-            @if (session('status'))
-                <div class="p-3 bg-green-100 text-green-800 rounded">{{ session('status') }}</div>
-            @endif
+    @foreach ([['Upcoming', $upcoming, false], ['Past', $past, true]] as [$heading, $list, $isPast])
+        <x-ui.card padding="p-0" class="mb-6">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <h2 class="font-semibold text-slate-900">{{ $heading }}</h2>
+                <x-ui.badge :color="$isPast ? 'slate' : 'teal'">{{ $list->count() }}</x-ui.badge>
+            </div>
 
-            <a href="{{ route('appointments.create') }}"
-               class="inline-flex items-center px-4 py-2 bg-gray-800 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
-                Add appointment
-            </a>
+            @forelse ($list as $appointment)
+                <div class="flex items-center gap-4 border-b border-slate-100 px-5 py-4 last:border-0 ">
+                    <div class="w-14 shrink-0 text-center">
+                        <p class="m-serif text-4xl leading-none text-slate-900">{{ $appointment->appointment_at->format('d') }}</p>
+                        <p class="mt-1 text-xs text-slate-500">{{ $appointment->appointment_at->format('M Y') }}</p>
+                    </div>
 
-            @foreach ([['Upcoming', $upcoming], ['Past', $past]] as [$heading, $list])
-                <div class="bg-white shadow-sm sm:rounded-lg p-4">
-                    <h3 class="font-semibold mb-2">{{ $heading }}</h3>
-                    @if ($list->isEmpty())
-                        <p class="text-gray-600">Nothing here.</p>
-                    @else
-                        <table class="w-full text-left text-sm">
-                            <thead>
-                                <tr class="border-b">
-                                    <th class="py-2">When</th>
-                                    <th>Family member</th>
-                                    <th>Title</th>
-                                    <th>Location</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($list as $appointment)
-                                    <tr class="border-b align-top">
-                                        <td class="py-2">{{ $appointment->appointment_at->format('d M Y, H:i') }}</td>
-                                        <td>{{ $appointment->familyMember->name }}</td>
-                                        <td>
-                                            {{ $appointment->title }}
-                                            @if ($appointment->notes)
-                                                <div class="text-gray-500">{{ $appointment->notes }}</div>
-                                            @endif
-                                        </td>
-                                        <td>{{ $appointment->location ?? '-' }}</td>
-                                        <td class="text-right space-x-2">
-                                            <a class="text-blue-600" href="{{ route('appointments.edit', $appointment) }}">Edit</a>
-                                            <form method="POST" action="{{ route('appointments.destroy', $appointment) }}" class="inline"
-                                                  onsubmit="return confirm('Delete this appointment?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="text-red-600">Delete</button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    @endif
+                    <div class="min-w-0 flex-1">
+                        <p class="font-medium text-slate-900">{{ $appointment->title }}</p>
+                        <p class="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-slate-500">
+                            <span>{{ $appointment->familyMember->name }}</span>
+                            <span class="flex items-center gap-1"><x-ui.icon name="clock" class="h-4 w-4" /> {{ $appointment->appointment_at->format('H:i') }}</span>
+                            @if ($appointment->location)
+                                <span>{{ $appointment->location }}</span>
+                            @endif
+                        </p>
+                        @if ($appointment->notes)
+                            <p class="mt-1 text-xs text-slate-500">{{ $appointment->notes }}</p>
+                        @endif
+                    </div>
+
+                    <div class="flex shrink-0 gap-2">
+                        <x-ui.button :href="route('appointments.edit', $appointment)" variant="secondary" size="sm"><x-ui.icon name="pencil" class="h-4 w-4" /> Edit</x-ui.button>
+                        <form method="POST" action="{{ route('appointments.destroy', $appointment) }}" onsubmit="return confirm('Delete this appointment?')">
+                            @csrf
+                            @method('DELETE')
+                            <x-ui.button type="submit" variant="danger" size="sm" aria-label="Delete appointment"><x-ui.icon name="trash" class="h-4 w-4" /></x-ui.button>
+                        </form>
+                    </div>
                 </div>
-            @endforeach
-        </div>
-    </div>
+            @empty
+                <x-ui.empty icon="calendar" :title="$isPast ? 'No past appointments' : 'No upcoming appointments'" />
+            @endforelse
+        </x-ui.card>
+    @endforeach
 </x-app-layout>

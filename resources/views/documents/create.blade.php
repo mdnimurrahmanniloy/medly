@@ -1,66 +1,52 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Upload Document</h2>
-    </x-slot>
+    <x-ui.page-header title="Upload document" subtitle="PDF, JPG or PNG, up to 5 MB. Files are private to you." />
 
-    <div class="py-8">
-        <div class="max-w-xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                @if ($members->isEmpty())
-                    <p class="text-gray-600">Add a family member first, then you can upload a document.</p>
-                @else
-                    <form method="POST" action="{{ route('documents.store') }}" enctype="multipart/form-data">
-                        @csrf
+    <x-ui.card class="max-w-2xl">
+        @if ($members->isEmpty())
+            <x-ui.empty icon="users" title="Add a family member first" text="Documents belong to a family member.">
+                <x-ui.button :href="route('family.create')">Add family member</x-ui.button>
+            </x-ui.empty>
+        @else
+            <form method="POST" action="{{ route('documents.store') }}" enctype="multipart/form-data">
+                @csrf
 
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700" for="family_member_id">Family member</label>
-                            <select id="family_member_id" name="family_member_id" required class="mt-1 border-gray-300 rounded-md shadow-sm w-full">
-                                <option value="">Choose...</option>
-                                @foreach ($members as $member)
-                                    <option value="{{ $member->id }}" @selected((int) old('family_member_id') === $member->id)>{{ $member->name }}</option>
-                                @endforeach
-                            </select>
-                            @error('family_member_id')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
-                        </div>
+                <div class="grid gap-x-4 sm:grid-cols-2">
+                    <x-ui.field label="Family member" name="family_member_id">
+                        <x-ui.select id="family_member_id" name="family_member_id" required>
+                            <option value="">Choose...</option>
+                            @foreach ($members as $member)
+                                <option value="{{ $member->id }}" @selected((int) old('family_member_id') === $member->id)>{{ $member->name }}</option>
+                            @endforeach
+                        </x-ui.select>
+                    </x-ui.field>
 
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700" for="title">Title</label>
-                            <input id="title" name="title" type="text" required value="{{ old('title') }}"
-                                   class="mt-1 border-gray-300 rounded-md shadow-sm w-full">
-                            @error('title')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
-                        </div>
+                    <x-ui.field label="Document date" name="document_date">
+                        <x-ui.input id="document_date" name="document_date" type="date" required :max="now()->toDateString()" :value="old('document_date')" />
+                    </x-ui.field>
+                </div>
 
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700" for="type">Type</label>
-                            <select id="type" name="type" required class="mt-1 border-gray-300 rounded-md shadow-sm w-full">
-                                @foreach ($types as $type)
-                                    <option value="{{ $type }}" @selected(old('type') === $type)>{{ $type }}</option>
-                                @endforeach
-                            </select>
-                            @error('type')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
-                        </div>
+                <x-ui.field label="Title" name="title" hint="For example: Blood test, March.">
+                    <x-ui.input id="title" name="title" type="text" required :value="old('title')" />
+                </x-ui.field>
 
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700" for="document_date">Document date</label>
-                            <input id="document_date" name="document_date" type="date" required value="{{ old('document_date') }}"
-                                   class="mt-1 border-gray-300 rounded-md shadow-sm w-full">
-                            @error('document_date')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
-                        </div>
+                <x-ui.field label="Type" name="type">
+                    <x-ui.select id="type" name="type" required>
+                        @foreach ($types as $type)
+                            <option value="{{ $type }}" @selected(old('type') === $type)>{{ $type }}</option>
+                        @endforeach
+                    </x-ui.select>
+                </x-ui.field>
 
-                        <div class="mb-4">
-                            <label class="block text-sm font-medium text-gray-700" for="file">File (PDF, JPG or PNG, up to 5 MB)</label>
-                            <input id="file" name="file" type="file" required accept=".pdf,.jpg,.jpeg,.png" class="mt-1 w-full">
-                            @error('file')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
-                        </div>
+                <x-ui.field label="File" name="file">
+                    <input id="file" name="file" type="file" required accept=".pdf,.jpg,.jpeg,.png"
+                           class="block w-full rounded-lg border border-slate-300 bg-white text-sm text-slate-600 file:mr-4 file:border-0 file:bg-teal-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-teal-700 hover:file:bg-teal-100">
+                </x-ui.field>
 
-                        <button type="submit"
-                                class="inline-flex items-center px-4 py-2 bg-gray-800 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
-                            Upload
-                        </button>
-                        <a href="{{ route('documents.index') }}" class="ml-3 text-gray-600">Cancel</a>
-                    </form>
-                @endif
-            </div>
-        </div>
-    </div>
+                <div class="flex items-center gap-3">
+                    <x-ui.button type="submit"><x-ui.icon name="upload" class="h-4 w-4" /> Upload</x-ui.button>
+                    <x-ui.button :href="route('documents.index')" variant="ghost">Cancel</x-ui.button>
+                </div>
+            </form>
+        @endif
+    </x-ui.card>
 </x-app-layout>

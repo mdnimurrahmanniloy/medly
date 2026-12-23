@@ -1,16 +1,10 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Edit Medicine</h2>
-    </x-slot>
+    <x-ui.page-header title="Edit medicine" :subtitle="$medication->name" />
 
-    <div class="py-8">
-        <div class="max-w-xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
-                <form method="POST" action="{{ route('medications.update', $medication) }}">
-                    @method('PUT')
-                    @include('medications._form')
-                </form>
-            </div>
-        </div>
-    </div>
+    <x-ui.card class="max-w-2xl">
+        <form method="POST" action="{{ route('medications.update', $medication) }}">
+            @method('PUT')
+            @include('medications._form')
+        </form>
+    </x-ui.card>
 </x-app-layout>
