@@ -38,6 +38,12 @@ return [
             'report' => false,
         ],
 
+        // Keeps files in the stored_files table, for hosts without permanent folders.
+        'database' => [
+            'driver' => 'database',
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
