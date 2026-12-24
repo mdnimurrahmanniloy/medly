@@ -19,6 +19,7 @@ class MedicalDocument extends Model
         'original_name',
         'mime_type',
         'size',
+        'file_hash',
     ];
 
     protected $casts = [

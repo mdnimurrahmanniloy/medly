@@ -12,7 +12,7 @@ class VisitController extends Controller
     public function index()
     {
         $visits = Visit::whereHas('familyMember', function ($query) {
-            $query->where('user_id', auth()->id());
+            $query->accessibleTo(auth()->user());
         })
             ->with('familyMember')
             ->withCount(['testRequests as pending_tests_count' => function ($query) {
@@ -92,10 +92,10 @@ class VisitController extends Controller
         return redirect()->route('visits.index')->with('status', 'Visit reopened.');
     }
 
-    // The logged-in user's own family members.
+    // The family members this user may add visits for (owner, or a caregiver with edit rights).
     private function members()
     {
-        return FamilyMember::where('user_id', auth()->id())->orderBy('name')->get();
+        return FamilyMember::editableBy(auth()->user())->orderBy('name')->get();
     }
 
     private function validated(Request $request): array
@@ -116,6 +116,6 @@ class VisitController extends Controller
 
     private function authorizeOwner(Visit $visit): void
     {
-        abort_unless($visit->familyMember->isAccessibleBy(auth()->user()), 403);
+        abort_unless($visit->familyMember->canEdit(auth()->user()), 403);
     }
 }

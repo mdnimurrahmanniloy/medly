@@ -8,6 +8,7 @@ use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class DocumentController extends Controller
 {
@@ -44,7 +45,7 @@ class DocumentController extends Controller
     public function create()
     {
         return view('documents.create', [
-            'members' => $this->members(),
+            'members' => $this->editableMembers(),
             'types' => MedicalDocument::TYPES,
         ]);
     }
@@ -61,9 +62,20 @@ class DocumentController extends Controller
         ]);
 
         $member = FamilyMember::findOrFail($data['family_member_id']);
-        abort_unless($member->isAccessibleBy(auth()->user()), 403);
+        abort_unless($member->canEdit(auth()->user()), 403);
 
         $file = $request->file('file');
+
+        // F6 finish: the same file must not be uploaded twice for the same person.
+        $hash = hash_file('sha256', $file->getRealPath());
+        $duplicate = MedicalDocument::where('family_member_id', $member->id)->where('file_hash', $hash)->first();
+
+        if ($duplicate) {
+            throw ValidationException::withMessages([
+                'file' => 'This file was already uploaded as "' . $duplicate->title . '" on '
+                    . $duplicate->document_date->format('d M Y') . '.',
+            ]);
+        }
 
         // Stored in the private storage folder, never in the public folder.
         $path = $file->store('documents/' . $member->id);
@@ -77,6 +89,7 @@ class DocumentController extends Controller
             'original_name' => $file->getClientOriginalName(),
             'mime_type' => $file->getClientMimeType(),
             'size' => $file->getSize(),
+            'file_hash' => $hash,
         ]);
 
         AuditLogger::record('document.uploaded', $member->id, $document->title);
@@ -87,7 +100,7 @@ class DocumentController extends Controller
     // Open the file in the browser (PDF or image).
     public function view(MedicalDocument $document)
     {
-        $this->authorizeOwner($document);
+        $this->authorizeView($document);
         abort_unless(Storage::exists($document->file_path), 404);
 
         AuditLogger::record('document.viewed', $document->family_member_id, $document->title);
@@ -97,7 +110,7 @@ class DocumentController extends Controller
 
     public function download(MedicalDocument $document)
     {
-        $this->authorizeOwner($document);
+        $this->authorizeView($document);
         abort_unless(Storage::exists($document->file_path), 404);
 
         AuditLogger::record('document.downloaded', $document->family_member_id, $document->title);
@@ -108,7 +121,7 @@ class DocumentController extends Controller
     // Change the title, type and date. The file itself stays as it is.
     public function edit(MedicalDocument $document)
     {
-        $this->authorizeOwner($document);
+        $this->authorizeEdit($document);
 
         return view('documents.edit', [
             'document' => $document,
@@ -118,7 +131,7 @@ class DocumentController extends Controller
 
     public function update(Request $request, MedicalDocument $document)
     {
-        $this->authorizeOwner($document);
+        $this->authorizeEdit($document);
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
@@ -133,7 +146,7 @@ class DocumentController extends Controller
 
     public function destroy(MedicalDocument $document)
     {
-        $this->authorizeOwner($document);
+        $this->authorizeEdit($document);
 
         Storage::delete($document->file_path);
         AuditLogger::record('document.deleted', $document->family_member_id, $document->title);
@@ -142,13 +155,27 @@ class DocumentController extends Controller
         return redirect()->route('documents.index')->with('status', 'Document deleted.');
     }
 
+    // Everyone this user may look at.
     private function members()
     {
-        return FamilyMember::where('user_id', auth()->id())->orderBy('name')->get();
+        return FamilyMember::accessibleTo(auth()->user())->orderBy('name')->get();
     }
 
-    private function authorizeOwner(MedicalDocument $document): void
+    // Everyone this user may upload for.
+    private function editableMembers()
+    {
+        return FamilyMember::editableBy(auth()->user())->orderBy('name')->get();
+    }
+
+    // Looking at or downloading a file: owner and caregivers.
+    private function authorizeView(MedicalDocument $document): void
     {
         abort_unless($document->familyMember->isAccessibleBy(auth()->user()), 403);
+    }
+
+    // Changing or deleting: owner and edit caregivers.
+    private function authorizeEdit(MedicalDocument $document): void
+    {
+        abort_unless($document->familyMember->canEdit(auth()->user()), 403);
     }
 }
