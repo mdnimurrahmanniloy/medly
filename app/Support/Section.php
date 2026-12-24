@@ -58,7 +58,7 @@ class Section
     // Every person keeps the same colour everywhere on the site.
     public static function hueForName(string $name): string
     {
-        return self::HUES[crc32($name) % count(self::HUES)];
+        return self::HUES[(crc32($name) & 0x7FFFFFFF) % count(self::HUES)];
     }
 
     private static function find(): array
