@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Reminder extends Model
 {
@@ -24,6 +25,12 @@ class Reminder extends Model
     public function medication(): BelongsTo
     {
         return $this->belongsTo(Medication::class);
+    }
+
+    // F17: what was answered for each day (taken or missed).
+    public function logs(): HasMany
+    {
+        return $this->hasMany(DoseLog::class);
     }
 
     // Only reminders of medicines that are active today.
