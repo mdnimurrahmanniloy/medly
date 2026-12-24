@@ -29,7 +29,7 @@ class MedicationController extends Controller
     public function create()
     {
         return view('medications.create', [
-            'members' => $this->members(),
+            'members' => $this->editableMembers(),
             'drugClasses' => DrugClass::orderBy('name')->get(),
         ]);
     }
@@ -50,7 +50,7 @@ class MedicationController extends Controller
 
         return view('medications.edit', [
             'medication' => $medication,
-            'members' => $this->members(),
+            'members' => $this->editableMembers(),
             'drugClasses' => DrugClass::orderBy('name')->get(),
         ]);
     }
@@ -95,9 +95,16 @@ class MedicationController extends Controller
         return $redirect;
     }
 
+    // Everyone this user may look at (for the list and its filter).
     private function members()
     {
-        return FamilyMember::where('user_id', auth()->id())->orderBy('name')->get();
+        return FamilyMember::accessibleTo(auth()->user())->orderBy('name')->get();
+    }
+
+    // Everyone this user may add medicines for (for the forms).
+    private function editableMembers()
+    {
+        return FamilyMember::editableBy(auth()->user())->orderBy('name')->get();
     }
 
     private function validated(Request $request): array
@@ -113,13 +120,13 @@ class MedicationController extends Controller
         ]);
 
         $member = FamilyMember::findOrFail($data['family_member_id']);
-        abort_unless($member->isAccessibleBy(auth()->user()), 403);
+        abort_unless($member->canEdit(auth()->user()), 403);
 
         return $data;
     }
 
     private function authorizeOwner(Medication $medication): void
     {
-        abort_unless($medication->familyMember->isAccessibleBy(auth()->user()), 403);
+        abort_unless($medication->familyMember->canEdit(auth()->user()), 403);
     }
 }

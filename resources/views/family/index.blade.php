@@ -1,54 +1,72 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Family Members</h2>
-    </x-slot>
+    <x-ui.page-header title="Family members" subtitle="The people whose health records you manage.">
+        <x-ui.button :href="route('family.create')"><x-ui.icon name="plus" class="h-4 w-4" /> Add family member</x-ui.button>
+    </x-ui.page-header>
 
-    <div class="py-8">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            @if (session('status'))
-                <div class="mb-4 p-3 bg-green-100 text-green-800 rounded">{{ session('status') }}</div>
-            @endif
+    @if ($members->isEmpty())
+        <x-ui.card padding="p-0">
+            <x-ui.empty icon="users" title="No family members yet" text="Add yourself or a family member to start keeping health records.">
+                <x-ui.button :href="route('family.create')"><x-ui.icon name="plus" class="h-4 w-4" /> Add family member</x-ui.button>
+            </x-ui.empty>
+        </x-ui.card>
+    @else
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($members as $member)
+                <x-ui.card class="flex flex-col">
+                    <div class="flex items-center gap-4">
+                        <x-ui.avatar :name="$member->name" size="lg" />
+                        <div class="min-w-0">
+                            <a href="{{ route('family.show', $member) }}" class="block break-words text-base font-semibold text-slate-900 hover:text-teal-700">{{ $member->name }}</a>
+                            <p class="text-sm text-slate-500">{{ $member->relationship }}</p>
+                        </div>
+                    </div>
 
-            <a href="{{ route('family.create') }}"
-               class="inline-flex items-center px-4 py-2 bg-gray-800 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
-                Add family member
-            </a>
+                    <dl class="mt-4 grid grid-cols-2 gap-2 text-sm">
+                        <div>
+                            <dt class="text-xs text-slate-400">Age</dt>
+                            <dd class="font-medium text-slate-800">{{ $member->ageText() }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-slate-400">Date of birth</dt>
+                            <dd class="font-medium text-slate-800">{{ $member->date_of_birth->format('d M Y') }}</dd>
+                        </div>
+                    </dl>
 
-            <div class="mt-4 bg-white shadow-sm sm:rounded-lg p-4">
-                @if ($members->isEmpty())
-                    <p class="text-gray-600">No family members yet. Add the first one.</p>
-                @else
-                    <table class="w-full text-left text-sm">
-                        <thead>
-                            <tr class="border-b">
-                                <th class="py-2">Name</th>
-                                <th>Relationship</th>
-                                <th>Date of birth</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($members as $member)
-                                <tr class="border-b">
-                                    <td class="py-2">{{ $member->name }}</td>
-                                    <td>{{ $member->relationship }}</td>
-                                    <td>{{ $member->date_of_birth->format('d M Y') }}</td>
-                                    <td class="text-right space-x-2">
-                                        <a class="text-blue-600" href="{{ route('family.show', $member) }}">View</a>
-                                        <a class="text-blue-600" href="{{ route('family.edit', $member) }}">Edit</a>
-                                        <form method="POST" action="{{ route('family.destroy', $member) }}" class="inline"
-                                              onsubmit="return confirm('Remove this family member and their records?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="text-red-600">Delete</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                @endif
-            </div>
+                    <div class="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
+                        <x-ui.button :href="route('family.show', $member)" size="sm"><x-ui.icon name="eye" class="h-4 w-4" /> Open</x-ui.button>
+                        <x-ui.button :href="route('family.edit', $member)" variant="secondary" size="sm"><x-ui.icon name="pencil" class="h-4 w-4" /> Edit</x-ui.button>
+                        <form method="POST" action="{{ route('family.destroy', $member) }}" class="ml-auto"
+                              onsubmit="return confirm('Remove {{ $member->name }} and all of their records and files? This cannot be undone.')">
+                            @csrf
+                            @method('DELETE')
+                            <x-ui.button type="submit" variant="danger" size="sm" :aria-label="'Delete ' . $member->name"><x-ui.icon name="trash" class="h-4 w-4" /></x-ui.button>
+                        </form>
+                    </div>
+                </x-ui.card>
+            @endforeach
         </div>
-    </div>
+    @endif
+    @if ($shared->isNotEmpty())
+        <h2 class="mb-3 mt-10 text-lg font-semibold text-slate-900">Shared with me</h2>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($shared as $member)
+                @php($access = $member->caregiverAccesses->first())
+                <x-ui.card class="flex flex-col">
+                    <div class="flex items-center gap-4">
+                        <x-ui.avatar :name="$member->name" size="lg" />
+                        <div class="min-w-0">
+                            <a href="{{ route('family.show', $member) }}" class="block break-words text-base font-semibold text-slate-900 hover:text-teal-700">{{ $member->name }}</a>
+                            <p class="text-sm text-slate-500">Shared by {{ $member->user->name }}</p>
+                        </div>
+                    </div>
+                    <p class="mt-3">
+                        <x-ui.badge :color="$access->canEdit() ? 'teal' : 'slate'">{{ $access->permissionLabel() }}</x-ui.badge>
+                    </p>
+                    <div class="mt-5 border-t border-slate-100 pt-4">
+                        <x-ui.button :href="route('family.show', $member)" size="sm"><x-ui.icon name="eye" class="h-4 w-4" /> Open</x-ui.button>
+                    </div>
+                </x-ui.card>
+            @endforeach
+        </div>
+    @endif
 </x-app-layout>

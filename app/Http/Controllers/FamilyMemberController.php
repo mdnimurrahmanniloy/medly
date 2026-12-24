@@ -14,7 +14,15 @@ class FamilyMemberController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('family.index', compact('members'));
+        // Family members that other people shared with me (as a caregiver).
+        $shared = FamilyMember::sharedWith(auth()->user())
+            ->with(['user', 'caregiverAccesses' => function ($query) {
+                $query->where('user_id', auth()->id());
+            }])
+            ->orderBy('name')
+            ->get();
+
+        return view('family.index', compact('members', 'shared'));
     }
 
     public function create()
@@ -34,7 +42,7 @@ class FamilyMemberController extends Controller
 
     public function show(FamilyMember $family)
     {
-        $this->authorizeOwner($family);
+        $this->authorizeView($family);
         $family->load(['healthProfile', 'allergies', 'conditions']);
         $family->loadCount(['visits', 'appointments', 'medications', 'medicalDocuments', 'measurements', 'vaccinationRecords']);
 
@@ -78,9 +86,15 @@ class FamilyMemberController extends Controller
         ]);
     }
 
-    // A user may only touch their own family members.
-    private function authorizeOwner(FamilyMember $member): void
+    // Looking at a member is allowed for the owner and for caregivers.
+    private function authorizeView(FamilyMember $member): void
     {
         abort_unless($member->isAccessibleBy(auth()->user()), 403);
+    }
+
+    // Changing or deleting the member itself is for the owner only.
+    private function authorizeOwner(FamilyMember $member): void
+    {
+        abort_unless($member->isOwnedBy(auth()->user()), 403);
     }
 }

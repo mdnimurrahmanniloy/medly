@@ -47,7 +47,7 @@ class VaccinationController extends Controller
     public function store(Request $request)
     {
         $member = FamilyMember::findOrFail($request->input('family_member_id'));
-        abort_unless($member->isAccessibleBy(auth()->user()), 403);
+        abort_unless($member->canEdit(auth()->user()), 403);
 
         $data = $request->validate([
             'family_member_id' => ['required', 'integer'],
@@ -74,7 +74,7 @@ class VaccinationController extends Controller
     public function destroy(VaccinationRecord $vaccinationRecord)
     {
         $member = $vaccinationRecord->familyMember;
-        abort_unless($member->isAccessibleBy(auth()->user()), 403);
+        abort_unless($member->canEdit(auth()->user()), 403);
 
         $name = $vaccinationRecord->vaccine->name;
         $vaccinationRecord->delete();
@@ -87,6 +87,6 @@ class VaccinationController extends Controller
 
     private function members()
     {
-        return FamilyMember::where('user_id', auth()->id())->orderBy('name')->get();
+        return FamilyMember::accessibleTo(auth()->user())->orderBy('name')->get();
     }
 }

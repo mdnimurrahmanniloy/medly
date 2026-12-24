@@ -57,7 +57,7 @@ class HealthProfileController extends Controller
 
     public function destroyAllergy(Allergy $allergy)
     {
-        abort_unless($allergy->familyMember->isAccessibleBy(auth()->user()), 403);
+        abort_unless($allergy->familyMember->canEdit(auth()->user()), 403);
         $memberId = $allergy->family_member_id;
         $allergy->delete();
 
@@ -76,7 +76,7 @@ class HealthProfileController extends Controller
 
     public function destroyCondition(Condition $condition)
     {
-        abort_unless($condition->familyMember->isAccessibleBy(auth()->user()), 403);
+        abort_unless($condition->familyMember->canEdit(auth()->user()), 403);
         $memberId = $condition->family_member_id;
         $condition->delete();
 
@@ -85,6 +85,6 @@ class HealthProfileController extends Controller
 
     private function authorizeOwner(FamilyMember $member): void
     {
-        abort_unless($member->isAccessibleBy(auth()->user()), 403);
+        abort_unless($member->canEdit(auth()->user()), 403);
     }
 }
