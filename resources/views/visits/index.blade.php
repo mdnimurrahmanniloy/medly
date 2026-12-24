@@ -1,60 +1,88 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">Doctor Visits</h2>
-    </x-slot>
+    <x-ui.page-header title="Doctor visits" subtitle="A history of visits for everyone in your family.">
+        <x-ui.button :href="route('visits.create')"><x-ui.icon name="plus" class="h-4 w-4" /> Add visit</x-ui.button>
+    </x-ui.page-header>
 
-    <div class="py-8">
-        <div class="max-w-5xl mx-auto sm:px-6 lg:px-8">
-            @if (session('status'))
-                <div class="mb-4 p-3 bg-green-100 text-green-800 rounded">{{ session('status') }}</div>
-            @endif
-
-            <a href="{{ route('visits.create') }}"
-               class="inline-flex items-center px-4 py-2 bg-gray-800 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
-                Add visit
-            </a>
-
-            <div class="mt-4 bg-white shadow-sm sm:rounded-lg p-4">
-                @if ($visits->isEmpty())
-                    <p class="text-gray-600">No visits recorded yet.</p>
-                @else
-                    <table class="w-full text-left text-sm">
-                        <thead>
-                            <tr class="border-b">
-                                <th class="py-2">Date</th>
-                                <th>Family member</th>
-                                <th>Doctor</th>
-                                <th>Diagnosis</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($visits as $visit)
-                                <tr class="border-b align-top">
-                                    <td class="py-2">{{ $visit->visit_date->format('d M Y') }}</td>
-                                    <td>{{ $visit->familyMember->name }}</td>
-                                    <td>{{ $visit->doctor_name }}</td>
-                                    <td>
-                                        {{ $visit->diagnosis ?? '-' }}
-                                        @if ($visit->notes)
-                                            <div class="text-gray-500">{{ $visit->notes }}</div>
+    <x-ui.card padding="p-0">
+        @if ($visits->isEmpty())
+            <x-ui.empty icon="clipboard" title="No visits recorded yet" text="Record a doctor visit to keep the diagnosis and notes.">
+                <x-ui.button :href="route('visits.create')"><x-ui.icon name="plus" class="h-4 w-4" /> Add visit</x-ui.button>
+            </x-ui.empty>
+        @else
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-xs text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3 text-left font-medium">Date</th>
+                            <th class="px-5 py-3 text-left font-medium">Family member</th>
+                            <th class="px-5 py-3 text-left font-medium">Doctor</th>
+                            <th class="px-5 py-3 text-left font-medium">Diagnosis and notes</th>
+                            <th class="px-5 py-3 text-left font-medium">Status</th>
+                            <th class="px-5 py-3"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($visits as $visit)
+                            <tr class="align-top hover:bg-slate-50">
+                                <td class="whitespace-nowrap px-5 py-3 font-medium text-slate-900">{{ $visit->visit_date->format('d M Y') }}</td>
+                                <td class="px-5 py-3">
+                                    <span class="flex items-center gap-2">
+                                        <x-ui.avatar :name="$visit->familyMember->name" size="sm" />
+                                        {{ $visit->familyMember->name }}
+                                    </span>
+                                </td>
+                                <td class="px-5 py-3">{{ $visit->doctor_name }}</td>
+                                <td class="px-5 py-3">
+                                    <p class="text-slate-800">{{ $visit->diagnosis ?? '-' }}</p>
+                                    @if ($visit->notes)
+                                        <p class="mt-0.5 text-xs text-slate-500">{{ $visit->notes }}</p>
+                                    @endif
+                                </td>
+                                <td class="px-5 py-3">
+                                    @if ($visit->isClosed())
+                                        <x-ui.badge>Closed</x-ui.badge>
+                                    @else
+                                        <x-ui.badge color="teal">Open</x-ui.badge>
+                                    @endif
+                                    @if ($visit->pending_tests_count > 0)
+                                        <p class="mt-1">
+                                            <a href="{{ route('tests.index', ['family_member_id' => $visit->family_member_id, 'status' => 'pending']) }}">
+                                                <x-ui.badge color="amber">{{ $visit->pending_tests_count }} {{ \Illuminate\Support\Str::plural('test', $visit->pending_tests_count) }} pending</x-ui.badge>
+                                            </a>
+                                        </p>
+                                    @endif
+                                </td>
+                                <td class="whitespace-nowrap px-5 py-3 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        @if (! $visit->isClosed())
+                                            <x-ui.button :href="route('tests.create', ['visit_id' => $visit->id])" variant="ghost" size="sm"><x-ui.icon name="flask" class="h-4 w-4" /> Add test</x-ui.button>
+                                            <form method="POST" action="{{ route('visits.close', $visit) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <x-ui.button type="submit" variant="success" size="sm">Close visit</x-ui.button>
+                                            </form>
+                                        @else
+                                            <form method="POST" action="{{ route('visits.reopen', $visit) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <x-ui.button type="submit" variant="secondary" size="sm">Reopen</x-ui.button>
+                                            </form>
                                         @endif
-                                    </td>
-                                    <td class="text-right space-x-2">
-                                        <a class="text-blue-600" href="{{ route('visits.edit', $visit) }}">Edit</a>
-                                        <form method="POST" action="{{ route('visits.destroy', $visit) }}" class="inline"
-                                              onsubmit="return confirm('Delete this visit?')">
+                                        <x-ui.button :href="route('visits.edit', $visit)" variant="secondary" size="sm"><x-ui.icon name="pencil" class="h-4 w-4" /> Edit</x-ui.button>
+                                        <form method="POST" action="{{ route('visits.destroy', $visit) }}" onsubmit="return confirm('Delete this visit and its tests?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="text-red-600">Delete</button>
+                                            <x-ui.button type="submit" variant="danger" size="sm" aria-label="Delete visit"><x-ui.icon name="trash" class="h-4 w-4" /></x-ui.button>
                                         </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
-        </div>
-    </div>
+        @endif
+    </x-ui.card>
+
+    <p class="mt-3 text-xs text-slate-500">A visit can be closed once all of its tests are received or dismissed.</p>
 </x-app-layout>
