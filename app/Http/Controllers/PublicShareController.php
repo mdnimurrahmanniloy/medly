@@ -7,7 +7,7 @@ use App\Models\ShareSession;
 class PublicShareController extends Controller
 {
     // Anyone with the link sees only whether the session is valid.
-    // No patient details are shown here.
+    // No patient details are shown here. A verified doctor continues to the portal.
     public function show(string $token)
     {
         $session = ShareSession::where('token', $token)->first();
@@ -21,6 +21,7 @@ class PublicShareController extends Controller
 
         return response()->view('sharing.public', [
             'state' => $state,
+            'token' => $token,
             'expiresAt' => $state === 'active' ? $session->expires_at : null,
         ], $httpStatus);
     }

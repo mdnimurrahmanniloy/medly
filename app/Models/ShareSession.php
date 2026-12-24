@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class ShareSession extends Model
@@ -37,6 +39,29 @@ class ShareSession extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    // F12: the records the owner chose to share.
+    public function records(): HasMany
+    {
+        return $this->hasMany(ShareSessionRecord::class);
+    }
+
+    // F12: the owner's agreement to share them.
+    public function consent(): HasOne
+    {
+        return $this->hasOne(ShareConsent::class);
+    }
+
+    public function hasConsent(): bool
+    {
+        return $this->consent()->exists();
+    }
+
+    // Is this exact record part of the session?
+    public function includesRecord(string $type, int $id): bool
+    {
+        return $this->records()->where('record_type', $type)->where('record_id', $id)->exists();
     }
 
     // A long random code that cannot be guessed.
