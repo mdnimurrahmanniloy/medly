@@ -62,7 +62,7 @@ class TestRequestController extends Controller
         ]);
 
         $visit = Visit::findOrFail($data['visit_id']);
-        abort_unless($visit->familyMember->isAccessibleBy(auth()->user()), 403);
+        abort_unless($visit->familyMember->canEdit(auth()->user()), 403);
 
         if ($visit->isClosed()) {
             throw ValidationException::withMessages([
@@ -149,14 +149,14 @@ class TestRequestController extends Controller
 
     private function members()
     {
-        return FamilyMember::where('user_id', auth()->id())->orderBy('name')->get();
+        return FamilyMember::accessibleTo(auth()->user())->orderBy('name')->get();
     }
 
     // Open visits of the user's own family members, newest first.
     private function openVisits()
     {
         return Visit::whereHas('familyMember', function ($query) {
-            $query->where('user_id', auth()->id());
+            $query->editableBy(auth()->user());
         })
             ->where('status', '!=', 'closed')
             ->with('familyMember')
@@ -166,6 +166,6 @@ class TestRequestController extends Controller
 
     private function authorizeOwner(TestRequest $testRequest): void
     {
-        abort_unless($testRequest->familyMember->isAccessibleBy(auth()->user()), 403);
+        abort_unless($testRequest->familyMember->canEdit(auth()->user()), 403);
     }
 }

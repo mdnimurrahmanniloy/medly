@@ -17,7 +17,7 @@ class ExportController extends Controller
     public function create()
     {
         return view('exports.create', [
-            'members' => FamilyMember::where('user_id', auth()->id())->orderBy('name')->get(),
+            'members' => FamilyMember::accessibleTo(auth()->user())->orderBy('name')->get(),
             'sections' => HealthSummaryBuilder::SECTIONS,
         ]);
     }

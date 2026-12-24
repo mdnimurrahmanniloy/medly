@@ -5,8 +5,8 @@
     <title>Health summary</title>
     <style>
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; color: #1e293b; margin: 0; }
-        h1 { font-size: 20px; margin: 0 0 2px 0; color: #0f766e; }
-        h2 { font-size: 13px; margin: 18px 0 6px 0; padding-bottom: 3px; border-bottom: 2px solid #0f766e; color: #0f172a; }
+        h1 { font-size: 20px; margin: 0 0 2px 0; color: #3B5B78; }
+        h2 { font-size: 13px; margin: 18px 0 6px 0; padding-bottom: 3px; border-bottom: 2px solid #3B5B78; color: #0f172a; }
         .muted { color: #64748b; }
         .box { border: 1px solid #cbd5e1; padding: 8px 10px; margin-bottom: 4px; }
         table { width: 100%; border-collapse: collapse; }
@@ -27,7 +27,7 @@
 
     <div class="box">
         <strong style="font-size: 13px;">{{ $member->name }}</strong><br>
-        {{ $member->relationship }}, born {{ $member->date_of_birth->format('d M Y') }} ({{ $member->date_of_birth->age }} years old)
+        {{ $member->relationship }}, born {{ $member->date_of_birth->format('d M Y') }} ({{ $member->ageText() }})
     </div>
 
     @if (in_array('profile', $sections, true))
@@ -81,6 +81,24 @@
                             @endif
                         </td>
                         <td>{{ $medicine->prescriber ?? '-' }}</td>
+                    </tr>
+                @endforeach
+            </table>
+        @endif
+    @endif
+
+    @if (in_array('vaccinations', $sections, true))
+        <h2>Vaccinations</h2>
+        @if ($vaccinations->isEmpty())
+            <p class="muted">No vaccinations recorded in this period.</p>
+        @else
+            <table>
+                <tr><th>Date given</th><th>Vaccine</th><th>Notes</th></tr>
+                @foreach ($vaccinations as $record)
+                    <tr>
+                        <td>{{ $record->date_given->format('d M Y') }}</td>
+                        <td>{{ $record->vaccine->name }}</td>
+                        <td>{{ $record->notes ?? '-' }}</td>
                     </tr>
                 @endforeach
             </table>

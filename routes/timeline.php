@@ -1,4 +1,9 @@
 <?php
 
-// Placeholder so routes/web.php can load this file.
-// The member who owns this feature replaces it with their own routes.
+use App\Http\Controllers\TimelineController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth')->group(function () {
+    // F8 Health Timeline
+    Route::get('timeline', [TimelineController::class, 'index'])->name('timeline.index');
+});

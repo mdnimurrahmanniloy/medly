@@ -8,6 +8,7 @@ use App\Models\MedicalDocument;
 use App\Models\Measurement;
 use App\Models\Medication;
 use App\Models\TestRequest;
+use App\Models\VaccinationRecord;
 use App\Models\Visit;
 use Carbon\Carbon;
 
@@ -19,6 +20,7 @@ class HealthSummaryBuilder
     public const SECTIONS = [
         'profile' => 'Details, allergies and conditions',
         'medicines' => 'Medicines',
+        'vaccinations' => 'Vaccinations',
         'visits' => 'Doctor visits',
         'tests' => 'Test reports',
         'documents' => 'Documents list',
@@ -54,6 +56,14 @@ class HealthSummaryBuilder
                     $query->whereNull('stopped_at')->orWhere('stopped_at', '>=', $from->toDateString());
                 })
                 ->orderBy('name')
+                ->get();
+        }
+
+        if (in_array('vaccinations', $sections, true)) {
+            $summary['vaccinations'] = VaccinationRecord::where('family_member_id', $member->id)
+                ->whereBetween('date_given', $between)
+                ->with('vaccine')
+                ->orderBy('date_given')
                 ->get();
         }
 
