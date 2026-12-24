@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\FamilyMember;
 use App\Models\Visit;
+use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 
 class VisitController extends Controller
@@ -14,6 +15,9 @@ class VisitController extends Controller
             $query->where('user_id', auth()->id());
         })
             ->with('familyMember')
+            ->withCount(['testRequests as pending_tests_count' => function ($query) {
+                $query->where('status', 'pending');
+            }])
             ->orderByDesc('visit_date')
             ->get();
 
@@ -58,6 +62,36 @@ class VisitController extends Controller
         return redirect()->route('visits.index')->with('status', 'Visit deleted.');
     }
 
+    // F7 rule: a visit can only be closed when every test is received or dismissed.
+    public function close(Visit $visit)
+    {
+        $this->authorizeOwner($visit);
+
+        if ($visit->isClosed()) {
+            return redirect()->route('visits.index')->with('status', 'This visit is already closed.');
+        }
+
+        if (! $visit->canBeClosed()) {
+            return redirect()->route('visits.index')
+                ->with('error', 'This visit cannot be closed yet. Tests still waiting for a report: ' . $visit->pendingTestNames() . '.');
+        }
+
+        $visit->update(['status' => 'closed', 'closed_at' => now()]);
+        AuditLogger::record('visit.closed', $visit->family_member_id, $visit->doctor_name);
+
+        return redirect()->route('visits.index')->with('status', 'Visit closed.');
+    }
+
+    public function reopen(Visit $visit)
+    {
+        $this->authorizeOwner($visit);
+
+        $visit->update(['status' => 'open', 'closed_at' => null]);
+        AuditLogger::record('visit.reopened', $visit->family_member_id, $visit->doctor_name);
+
+        return redirect()->route('visits.index')->with('status', 'Visit reopened.');
+    }
+
     // The logged-in user's own family members.
     private function members()
     {
@@ -82,6 +116,6 @@ class VisitController extends Controller
 
     private function authorizeOwner(Visit $visit): void
     {
-        abort_unless($visit->familyMember->user_id === auth()->id(), 403);
+        abort_unless($visit->familyMember->isAccessibleBy(auth()->user()), 403);
     }
 }
