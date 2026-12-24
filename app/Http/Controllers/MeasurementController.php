@@ -7,7 +7,9 @@ use App\Models\Measurement;
 use App\Models\Notification;
 use App\Models\ReferenceRange;
 use App\Services\AuditLogger;
+use App\Services\ChartBuilder;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class MeasurementController extends Controller
 {
@@ -34,7 +36,7 @@ class MeasurementController extends Controller
     public function create()
     {
         return view('measurements.create', [
-            'members' => $this->members(),
+            'members' => $this->editableMembers(),
             'ranges' => ReferenceRange::orderBy('type')->get(),
         ]);
     }
@@ -49,7 +51,7 @@ class MeasurementController extends Controller
         ]);
 
         $member = FamilyMember::findOrFail($data['family_member_id']);
-        abort_unless($member->isAccessibleBy(auth()->user()), 403);
+        abort_unless($member->canEdit(auth()->user()), 403);
 
         // F19: save the reading. F20: compare it with the normal range.
         $range = ReferenceRange::findOrFail($data['reference_range_id']);
@@ -66,12 +68,12 @@ class MeasurementController extends Controller
 
         $redirect = redirect()->route('measurements.index')->with('status', 'Reading saved.');
 
-        // F20: an abnormal reading creates an alert for the account holder.
+        // F20: an abnormal reading creates an alert for the account holder (the owner).
         if ($measurement->isAbnormal()) {
             $measurement->load(['familyMember', 'referenceRange']);
 
             Notification::create([
-                'user_id' => auth()->id(),
+                'user_id' => $member->user_id,
                 'family_member_id' => $member->id,
                 'type' => 'abnormal_reading',
                 'message' => $measurement->alertMessage(),
@@ -85,15 +87,81 @@ class MeasurementController extends Controller
 
     public function destroy(Measurement $measurement)
     {
-        abort_unless($measurement->familyMember->isAccessibleBy(auth()->user()), 403);
+        abort_unless($measurement->familyMember->canEdit(auth()->user()), 403);
 
         $measurement->delete();
 
         return redirect()->route('measurements.index')->with('status', 'Reading deleted.');
     }
 
+    // F19: a line chart of one kind of reading for one person.
+    public function chart(Request $request)
+    {
+        $request->validate([
+            'days' => ['nullable', 'integer', Rule::in([30, 90, 365])],
+        ]);
+
+        $members = $this->members();
+        $ranges = ReferenceRange::orderBy('type')->get();
+
+        $member = $members->firstWhere('id', $request->integer('family_member_id') ?: optional($members->first())->id);
+        $range = $request->filled('reference_range_id')
+            ? $ranges->firstWhere('id', (int) $request->input('reference_range_id'))
+            : $ranges->first();
+        $days = (int) $request->input('days', 90);
+
+        $points = collect();
+        $chart = null;
+        $stats = null;
+
+        if ($member && $range) {
+            $readings = Measurement::where('family_member_id', $member->id)
+                ->where('reference_range_id', $range->id)
+                ->where('measured_at', '>=', now()->subDays($days)->startOfDay())
+                ->orderBy('measured_at')
+                ->get();
+
+            $points = $readings->map(fn ($reading) => [
+                'time' => $reading->measured_at,
+                'value' => $reading->value,
+                'status' => $reading->status,
+            ]);
+
+            if ($points->isNotEmpty()) {
+                $chart = ChartBuilder::line($points, $range->min_value, $range->max_value);
+
+                $stats = [
+                    'count' => $readings->count(),
+                    'lowest' => $readings->min('value'),
+                    'highest' => $readings->max('value'),
+                    'average' => round($readings->avg('value'), 1),
+                    'latest' => $readings->last()->value,
+                    'abnormal' => $readings->where('status', '!=', 'normal')->count(),
+                ];
+            }
+        }
+
+        return view('measurements.chart', [
+            'members' => $members,
+            'member' => $member,
+            'ranges' => $ranges,
+            'range' => $range,
+            'days' => $days,
+            'chart' => $chart,
+            'stats' => $stats,
+            'points' => $points,
+        ]);
+    }
+
+    // Everyone this user may look at (the list, filters and chart).
     private function members()
     {
-        return FamilyMember::where('user_id', auth()->id())->orderBy('name')->get();
+        return FamilyMember::accessibleTo(auth()->user())->orderBy('name')->get();
+    }
+
+    // Everyone this user may add readings for (the form).
+    private function editableMembers()
+    {
+        return FamilyMember::editableBy(auth()->user())->orderBy('name')->get();
     }
 }

@@ -33,19 +33,38 @@
             @forelse ($doses as $dose)
                 @php($state = $dose->todayStatus())
                 <div class="flex items-center gap-4 border-b border-slate-100 px-5 py-3 last:border-0 {{ $state === 'due' ? 'bg-amber-50/60' : '' }}">
-                    <div class="w-16 shrink-0 text-center">
+                    <div class="w-[4.75rem] shrink-0 whitespace-nowrap">
                         <p class="text-base font-semibold text-slate-900">{{ $dose->timeText() }}</p>
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-medium text-slate-900">{{ $dose->medication->name }}</p>
-                        <p class="truncate text-xs text-slate-500">
-                            {{ $dose->medication->familyMember->name }}
-                            @if ($dose->medication->dose)
-                                , {{ $dose->medication->dose }}
-                            @endif
+                        <p class="break-words text-sm font-medium text-slate-900">{{ $dose->medication->name }}</p>
+                        <p class="text-xs text-slate-500">
+                            {{ $dose->medication->familyMember->name }}{{ $dose->medication->dose ? ', ' . $dose->medication->dose : '' }}
                         </p>
                     </div>
-                    <x-ui.badge :color="$badge[$state][0]">{{ $badge[$state][1] }}</x-ui.badge>
+                    @php($log = $dose->logs->first())
+                    <div class="flex flex-col items-end gap-1.5">
+                        @if ($log)
+                            <x-ui.badge :color="$log->status === 'taken' ? 'green' : 'red'">{{ $log->status === 'taken' ? 'Taken' : 'Missed' }}</x-ui.badge>
+                        @else
+                            <x-ui.badge :color="$badge[$state][0]">{{ $badge[$state][1] }}</x-ui.badge>
+                        @endif
+
+                        @if ($dose->medication->familyMember->canEdit(auth()->user()))
+                            <div class="flex gap-1">
+                                <form method="POST" action="{{ route('reminders.log', $dose) }}">
+                                    @csrf
+                                    <input type="hidden" name="status" value="taken">
+                                    <x-ui.button type="submit" variant="success" size="sm">Taken</x-ui.button>
+                                </form>
+                                <form method="POST" action="{{ route('reminders.log', $dose) }}">
+                                    @csrf
+                                    <input type="hidden" name="status" value="missed">
+                                    <x-ui.button type="submit" variant="danger" size="sm">Missed</x-ui.button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
                 </div>
             @empty
                 <x-ui.empty icon="alarm" title="No doses today" text="Add dose times on the right and they will show here." />
@@ -63,7 +82,7 @@
                     <div class="flex items-center gap-3">
                         <x-ui.avatar :name="$medicine->familyMember->name" size="sm" />
                         <div class="min-w-0">
-                            <p class="truncate text-sm font-medium text-slate-900">{{ $medicine->name }}</p>
+                            <p class="break-words text-sm font-medium text-slate-900">{{ $medicine->name }}</p>
                             <p class="text-xs text-slate-500">
                                 {{ $medicine->familyMember->name }}@if ($medicine->dose), {{ $medicine->dose }}@endif
                             </p>
@@ -74,6 +93,7 @@
                         @foreach ($medicine->reminders->sortBy('dose_time') as $reminder)
                             <span class="inline-flex items-center gap-1 rounded-full bg-teal-50 py-1 pl-3 pr-1 text-sm font-medium text-teal-700 ring-1 ring-inset ring-teal-200">
                                 {{ $reminder->timeText() }}
+                                @if ($medicine->familyMember->canEdit(auth()->user()))
                                 <form method="POST" action="{{ route('reminders.destroy', $reminder) }}" class="inline">
                                     @csrf
                                     @method('DELETE')
@@ -81,15 +101,18 @@
                                         <x-ui.icon name="x" class="h-3.5 w-3.5" />
                                     </button>
                                 </form>
+                                @endif
                             </span>
                         @endforeach
 
-                        <form method="POST" action="{{ route('reminders.store') }}" class="flex items-center gap-2">
+                        @if ($medicine->familyMember->canEdit(auth()->user()))
+                            <form method="POST" action="{{ route('reminders.store') }}" class="flex items-center gap-2">
                             @csrf
                             <input type="hidden" name="medication_id" value="{{ $medicine->id }}">
                             <x-ui.input name="dose_time" type="time" required class="!w-32 !py-1.5" aria-label="Dose time" />
                             <x-ui.button type="submit" size="sm"><x-ui.icon name="plus" class="h-4 w-4" /> Add time</x-ui.button>
                         </form>
+                        @endif
                     </div>
                 </div>
             @empty

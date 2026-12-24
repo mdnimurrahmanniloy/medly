@@ -13,7 +13,7 @@ class AppointmentController extends Controller
     public function index()
     {
         $all = Appointment::whereHas('familyMember', function ($query) {
-            $query->where('user_id', auth()->id());
+            $query->accessibleTo(auth()->user());
         })
             ->with('familyMember')
             ->orderBy('appointment_at')
@@ -66,9 +66,10 @@ class AppointmentController extends Controller
         return redirect()->route('appointments.index')->with('status', 'Appointment deleted.');
     }
 
+    // The family members this user may add appointments for (owner, or a caregiver with edit rights).
     private function members()
     {
-        return FamilyMember::where('user_id', auth()->id())->orderBy('name')->get();
+        return FamilyMember::editableBy(auth()->user())->orderBy('name')->get();
     }
 
     // $current is the appointment being edited, so it does not clash with itself.
@@ -105,6 +106,6 @@ class AppointmentController extends Controller
 
     private function authorizeOwner(Appointment $appointment): void
     {
-        abort_unless($appointment->familyMember->isAccessibleBy(auth()->user()), 403);
+        abort_unless($appointment->familyMember->canEdit(auth()->user()), 403);
     }
 }

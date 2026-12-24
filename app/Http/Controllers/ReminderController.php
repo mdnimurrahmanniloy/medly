@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DoseLog;
 use App\Models\FamilyMember;
 use App\Models\Medication;
 use App\Models\Reminder;
@@ -22,7 +23,9 @@ class ReminderController extends Controller
             ->whereHas('medication', function ($medicine) use ($memberIds) {
                 $medicine->whereIn('family_member_id', $memberIds);
             })
-            ->with('medication.familyMember')
+            ->with(['medication.familyMember', 'logs' => function ($query) {
+                $query->whereDate('log_date', today());
+            }])
             ->orderBy('dose_time')
             ->get();
 
@@ -47,7 +50,7 @@ class ReminderController extends Controller
         ]);
 
         $medicine = Medication::with('familyMember')->findOrFail($data['medication_id']);
-        abort_unless($medicine->familyMember->isAccessibleBy(auth()->user()), 403);
+        abort_unless($medicine->familyMember->canEdit(auth()->user()), 403);
 
         if (! $medicine->isActive()) {
             throw ValidationException::withMessages(['medication_id' => 'This medicine is stopped or has ended.']);
@@ -66,11 +69,36 @@ class ReminderController extends Controller
     public function destroy(Reminder $reminder)
     {
         $medicine = $reminder->medication;
-        abort_unless($medicine->familyMember->isAccessibleBy(auth()->user()), 403);
+        abort_unless($medicine->familyMember->canEdit(auth()->user()), 403);
 
         $reminder->delete();
 
         return redirect()->route('reminders.index')->with('status', 'Dose time removed.');
+    }
+
+    // F17: say whether today's dose was taken or missed.
+    public function log(Request $request, Reminder $reminder)
+    {
+        $medicine = $reminder->medication;
+        abort_unless($medicine->familyMember->canEdit(auth()->user()), 403);
+
+        $data = $request->validate([
+            'status' => ['required', Rule::in(['taken', 'missed'])],
+        ]);
+
+        if (! $medicine->isActive()) {
+            throw ValidationException::withMessages(['status' => 'This medicine is stopped or has ended.']);
+        }
+
+        // One answer per dose per day. Answering again changes it.
+        DoseLog::updateOrCreate(
+            ['reminder_id' => $reminder->id, 'log_date' => today()->toDateString()],
+            ['status' => $data['status'], 'logged_at' => now()]
+        );
+
+        AuditLogger::record('dose.' . $data['status'], $medicine->family_member_id, $medicine->name . ' at ' . $reminder->dose_time);
+
+        return redirect()->route('reminders.index')->with('status', $data['status'] === 'taken' ? 'Dose marked as taken.' : 'Dose marked as missed.');
     }
 
     // Checks the doses now, for the logged-in user only.
@@ -87,6 +115,6 @@ class ReminderController extends Controller
 
     private function members()
     {
-        return FamilyMember::where('user_id', auth()->id())->orderBy('name')->get();
+        return FamilyMember::accessibleTo(auth()->user())->orderBy('name')->get();
     }
 }
