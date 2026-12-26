@@ -1,58 +1,54 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Medly: Family Health Records with Secure Doctor Sharing
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Medly keeps the health records of a whole family in one place: medicines, test reports, doctor visits, vaccinations and readings. The family can share chosen records with a verified doctor for a limited time, using a link or a QR code.
 
-## About Laravel
+Course: CSE470 Software Engineering
+Section: 9, 
+Group: 4
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Live website: https://medly.wasmer.app
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+# Group members
+    Name               -    ID     - Features 
+MD. Nimur Rahman Niloy - 24101088  - F1 to F5 
+Prarona Dey Mou        - 24101391  - F6 to F10 
+Raina Tabassum         - 22299231  - F11 to F15 
+Md. Nihal Salekin      - 22101639  - F16 to F20 
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+# Class diagram
+![Medly class diagram](docs/class-diagram.png)
 
-## Learning Laravel
+# Features
+F1 - Family member profiles
+F2 - Health profile 
+F3 - Medicines with allergy warning 
+F4 - Vaccination tracker                       
+F5 - Caregiver permissions 
+F6 - Medical documents 
+F7 - Visit records 
+F8 - Health timeline 
+F9 - Pending test reports 
+F10 - Health summary PDF
+F11 - QR sharing session 
+F12 -Selective sharing with consent 
+F13 - Doctor access portal 
+F14 -Doctor verification 
+F15 - Activity log 
+F16 - Medicine reminders 
+F17 - Adherence trackin
+F18 - Appointments  
+F19 - Health measurements with chart 
+F20 - Abnormal value alerts 
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+# Technology
+- Laravel 13 (MVC) with PHP 8.3
+- Blade, Tailwind CSS and Alpine.js
+- MySQL
+- `dompdf/dompdf` for the PDF file and `bacon/bacon-qr-code` for the QR code
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# MVC structure: 
+models are in `app/Models`
+views in `resources/views`
+controllers in `app/Http/Controllers`
+Longer calculations are in `app/Services`
