@@ -44,8 +44,16 @@ Medly keeps the health records of a whole family in one place: medicines, test r
 - F20 - Abnormal value alerts
 
 
-# MVC structure: 
-models are in `app/Models`
-views in `resources/views`
-controllers in `app/Http/Controllers`
-Longer calculations are in `app/Services`
+# Technology
+
+- Laravel 13 (MVC) with PHP 8.3
+- Blade, Tailwind CSS and Alpine.js
+- MySQL
+- `dompdf/dompdf` for the PDF file and `bacon/bacon-qr-code` for the QR code
+
+# MVC structure
+
+- Models are in `app/Models`
+- Views are in `resources/views`
+- Controllers are in `app/Http/Controllers`
+- Longer calculations are in `app/Services`
