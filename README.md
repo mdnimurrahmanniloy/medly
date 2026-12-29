@@ -24,10 +24,10 @@ Medly keeps the health records of a whole family in one place: medicines, test r
 
 - F1 - Family member profiles
 - F2 - Health profile
-- F3 - Medicines with allergy warning
+- F3 - Medication management with allergy warning
 - F4 - Vaccination tracker
-- F5 - Caregiver permissions
-- F6 - Medical documents
+- F5 - Caregiver permission management
+- F6 - Medical document management
 - F7 - Visit records
 - F8 - Health timeline
 - F9 - Pending test reports
@@ -37,9 +37,9 @@ Medly keeps the health records of a whole family in one place: medicines, test r
 - F13 - Doctor access portal
 - F14 - Doctor verification
 - F15 - Activity log
-- F16 - Medicine reminders
+- F16 - Medicine reminder scheduling
 - F17 - Adherence tracking
-- F18 - Appointments
+- F18 - Appointments and follow-up reminders
 - F19 - Health measurements with chart
 - F20 - Abnormal value alerts
 
